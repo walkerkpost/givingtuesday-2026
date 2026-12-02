@@ -1,0 +1,586 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GivingTuesday 2026 Map</title>
+<meta name="description" content="On GivingTuesday 2026 I asked my LinkedIn network which nonprofits they support. Here's a map of what they shared.">
+<meta property="og:title" content="GivingTuesday 2026: Causes My Network Is Supporting">
+<meta property="og:description" content="13 nonprofits my LinkedIn network shared on GivingTuesday, mapped with links to give.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#FBF7F1">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.min.css">
+
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #FBF7F1;
+    --paper: #FFFFFF;
+    --ink: #2A211C;
+    --muted: #65574D;      /* 6.6:1 on --bg */
+    --line: #E7DCCF;
+    --accent: #B03F1B;     /* 5.6:1 on white, 5.3:1 on --bg */
+    --accent-dark: #8E3215;
+    --accent-soft: #F7E6DD;
+    --serif: "Fraunces", Georgia, "Times New Roman", serif;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font: 16px/1.5 var(--sans);
+    -webkit-text-size-adjust: 100%;
+  }
+  a { color: var(--accent); }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+  .skip {
+    position: absolute; left: 16px; top: -48px; z-index: 2000;
+    background: var(--ink); color: #fff; padding: 8px 12px; border-radius: 6px;
+  }
+  .skip:focus { top: 12px; }
+
+  /* Header */
+  header.site {
+    padding: 28px 16px 20px;
+    max-width: 1400px; margin: 0 auto;
+  }
+  .eyebrow {
+    margin: 0 0 6px;
+    font-size: 13px; letter-spacing: .08em; text-transform: uppercase;
+    color: var(--accent); font-weight: 600;
+  }
+  h1 {
+    font-family: var(--serif); font-weight: 600;
+    font-size: clamp(26px, 4.4vw, 42px); line-height: 1.1;
+    margin: 0 0 10px; letter-spacing: -.01em; text-wrap: balance;
+  }
+  .intro { margin: 0; max-width: 62ch; color: var(--muted); font-size: 17px; }
+  .stats { margin: 12px 0 0; font-size: 14px; color: var(--muted); }
+  .stats strong { color: var(--ink); }
+
+  /* Layout */
+  .layout {
+    max-width: 1400px; margin: 0 auto;
+    display: grid; grid-template-columns: 1fr; gap: 0;
+  }
+  .map-wrap { position: relative; padding: 0 16px; scroll-margin-top: 8px; }
+  #map {
+    height: 62vh; min-height: 400px; max-height: 600px;
+    border-radius: 14px; border: 1px solid var(--line);
+    background: #EDE6DC;
+    z-index: 0;
+  }
+  aside.list { padding: 20px 16px 8px; }
+
+  @media (min-width: 900px) {
+    header.site { padding: 36px 24px 24px; }
+    .layout {
+      grid-template-columns: minmax(0, 1fr) 390px;
+      height: clamp(540px, calc(100vh - 210px), 920px);
+      padding: 0 24px; gap: 20px;
+    }
+    .map-wrap { padding: 0; }
+    #map { height: 100%; max-height: none; }
+    aside.list {
+      padding: 0; overflow-y: auto; overscroll-behavior: contain;
+      border: 1px solid var(--line); border-radius: 14px; background: var(--paper);
+    }
+    aside.list .list-head { position: sticky; top: 0; z-index: 2; background: var(--paper); padding: 16px 18px 12px; border-bottom: 1px solid var(--line); }
+    aside.list .groups { padding: 4px 10px 12px; }
+  }
+
+  /* Filter */
+  .list-head h2 { font-family: var(--serif); font-weight: 600; font-size: 20px; margin: 0 0 10px; }
+  fieldset.filter { border: 0; padding: 0; margin: 0; display: flex; gap: 6px; flex-wrap: wrap; }
+  .filter input { position: absolute; opacity: 0; pointer-events: none; }
+  .filter label {
+    display: inline-block; padding: 7px 14px; border-radius: 999px;
+    border: 1px solid var(--line); background: var(--paper);
+    font-size: 14px; cursor: pointer; user-select: none; color: var(--ink);
+    min-height: 36px;
+  }
+  .filter input:checked + label { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .filter input:focus-visible + label { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+  /* List */
+  .group h3 {
+    font-size: 12px; letter-spacing: .08em; text-transform: uppercase;
+    color: var(--muted); margin: 18px 8px 6px; font-weight: 600;
+  }
+  .group ul { list-style: none; margin: 0; padding: 0; }
+  .org-btn {
+    width: 100%; text-align: left; font: inherit; color: inherit;
+    display: grid; grid-template-columns: 38px 1fr; column-gap: 12px; align-items: start;
+    padding: 12px 8px; background: none; border: 0; border-radius: 10px; cursor: pointer;
+  }
+  .org-btn:hover { background: var(--accent-soft); }
+  .org-btn[aria-current="true"] { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }
+  .cat-icon {
+    width: 38px; height: 38px; border-radius: 11px;
+    display: grid; place-items: center;
+    background: var(--accent-soft); color: var(--accent);
+  }
+  .cat-icon svg { width: 20px; height: 20px; }
+  .org-btn:hover .cat-icon, .org-btn[aria-current="true"] .cat-icon { background: var(--accent); color: #fff; }
+  .org-cat {
+    display: block; font-size: 11.5px; font-weight: 700; letter-spacing: .06em;
+    text-transform: uppercase; color: var(--accent-dark); margin-bottom: 1px;
+  }
+  .org-name { display: block; font-weight: 650; font-size: 16px; line-height: 1.3; }
+  .org-meta { display: block; font-size: 14px; color: var(--muted); margin-top: 2px; }
+  .group + .group { border-top: 1px solid var(--line); margin-top: 8px; }
+  @media (max-width: 899px) {
+    .group ul { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 4px; }
+    .list-head { margin-bottom: 4px; }
+    .group + .group { border-top: 0; margin-top: 0; }
+  }
+
+  /* Pins */
+  .pin {
+    width: 30px; height: 30px; border-radius: 50%;
+    display: grid; place-items: center; color: #fff;
+    background: var(--accent); border: 2px solid #fff;
+    box-shadow: 0 1px 4px rgba(42,33,28,.45);
+    transition: transform .15s ease;
+  }
+  .pin svg { width: 16px; height: 16px; }
+  .pin.ring { background: #fff; color: var(--accent); border: 3px solid var(--accent); }
+  .leaflet-marker-icon:focus-visible .pin,
+  .leaflet-marker-icon:hover .pin,
+  .pin.is-active { transform: scale(1.25); }
+  .leaflet-marker-icon:focus-visible { outline: none; }
+  .leaflet-marker-icon:focus-visible .pin { outline: 3px solid var(--ink); outline-offset: 2px; }
+  .cluster {
+    display: grid; place-items: center;
+    width: 36px; height: 36px; border-radius: 50%;
+    background: var(--accent); color: #fff; font-weight: 700; font-size: 14px;
+    border: 3px solid #fff; box-shadow: 0 1px 5px rgba(42,33,28,.45);
+  }
+
+  /* Card (popup) */
+  .leaflet-popup-content-wrapper {
+    border-radius: 14px; padding: 0;
+    box-shadow: 0 8px 28px rgba(42,33,28,.22);
+  }
+  .leaflet-popup-content { margin: 0; width: min(300px, 74vw) !important; font: inherit; }
+  .leaflet-container a.leaflet-popup-close-button { width: 32px; height: 32px; font-size: 22px; line-height: 30px; color: var(--muted); top: 4px; right: 4px; }
+  .card { padding: 18px 20px 18px; }
+  .card-cat {
+    display: inline-flex; align-items: center; gap: 6px;
+    margin: 0 28px 10px 0; padding: 4px 10px 4px 8px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent-dark);
+    font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase;
+  }
+  .card-cat svg { width: 15px; height: 15px; flex: none; }
+  .card-name { font-family: var(--sans); font-weight: 700; font-size: 17px; line-height: 1.25; margin: 0 24px 2px 0; }
+  .card-name:focus { outline: none; }
+  .card-loc { margin: 0 0 12px; font-size: 13px; color: var(--muted); }
+  .card-mission {
+    font-family: var(--serif); font-weight: 500; font-size: 19px; line-height: 1.32;
+    margin: 0 0 16px; color: var(--ink); text-wrap: pretty;
+  }
+  .card-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    min-height: 40px; padding: 8px 16px; border-radius: 999px;
+    font-size: 15px; font-weight: 600; text-decoration: none; flex: 1 1 auto;
+  }
+  .leaflet-container a.btn-primary, .btn-primary { background: var(--accent); color: #fff; border: 2px solid var(--accent); }
+  .leaflet-container a.btn-primary:hover { background: var(--accent-dark); border-color: var(--accent-dark); }
+  .leaflet-container a.btn-ghost, .btn-ghost { background: #fff; color: var(--accent); border: 2px solid var(--accent); }
+  .leaflet-container a.btn-ghost:hover { background: var(--accent-soft); }
+  .btn svg { width: 14px; height: 14px; }
+  @media (max-width: 480px) {
+    .card { padding: 14px 16px; }
+    .card-mission { font-size: 17px; margin-bottom: 10px; }
+  }
+
+  /* Soften the busy OSM palette into something warmer and quieter so the pins stand out. */
+  .osm-tiles { filter: grayscale(.75) sepia(.18) brightness(1.04) contrast(.92); }
+  .leaflet-control-attribution { font-size: 11px; }
+  .leaflet-control-zoom a { color: var(--ink); }
+
+  .notice { margin: 12px 16px; padding: 12px 14px; border-radius: 10px; background: var(--accent-soft); color: var(--ink); }
+
+  /* Footer */
+  footer.site {
+    max-width: 1400px; margin: 0 auto; padding: 24px 16px 40px;
+    font-size: 14px; color: var(--muted);
+    display: flex; gap: 6px 14px; flex-wrap: wrap;
+  }
+  @media (min-width: 900px) { footer.site { padding: 20px 24px 32px; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; scroll-behavior: auto !important; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#org-list">Skip to the list of organizations</a>
+
+<header class="site">
+  <p class="eyebrow">December 1, 2026</p>
+  <h1>GivingTuesday 2026: Causes My Network Is Supporting</h1>
+  <p class="intro">On GivingTuesday I asked my LinkedIn network which nonprofits they support. Here's what they shared.</p>
+  <p class="stats" id="stats" aria-live="polite"></p>
+</header>
+
+<main class="layout">
+  <div class="map-wrap" id="map-wrap">
+    <div id="map" role="region" aria-label="Map of the nonprofits. Use the list to move between organizations."></div>
+  </div>
+
+  <aside class="list" id="org-list" aria-labelledby="list-title" tabindex="-1">
+    <div class="list-head">
+      <h2 id="list-title">All organizations</h2>
+      <fieldset class="filter">
+        <legend class="sr-only">Show organizations in</legend>
+        <input type="radio" name="region" id="f-all" value="all" checked><label for="f-all">All</label>
+        <input type="radio" name="region" id="f-us" value="us"><label for="f-us">United States</label>
+        <input type="radio" name="region" id="f-intl" value="international"><label for="f-intl">International</label>
+      </fieldset>
+    </div>
+    <div class="groups" id="groups"></div>
+  </aside>
+</main>
+
+<footer class="site">
+  <span>Compiled by Walker Post · December 2026.</span>
+  <!-- Optional credit: add the real URL, then remove the `hidden` attribute to show it. -->
+  <span id="credit" hidden>Built with <a href="#DAYBREAK-URL" target="_blank" rel="noopener">Daybreak Collaborative</a>.</span>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  var DATA_URL = "nonprofits.json";
+  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var desktop = window.matchMedia("(min-width: 900px)");
+
+  var EXT_ICON = '<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h4v4M13 3 7 9M12 10v3H3V4h3"/></svg>';
+
+  // Cause categories. Each org's "category" in nonprofits.json picks one of these keys.
+  // Icons are 24×24 line drawings that inherit the text color.
+  var CATEGORIES = {
+    "arts":              { label: "Arts",                    icon: '<path d="M4 4h16v7a8 8 0 0 1-16 0z"/><path d="M8.5 9h.01M15.5 9h.01"/><path d="M9 13.5c1.7 1.4 4.3 1.4 6 0"/>' },
+    "homelessness":      { label: "Homelessness Services",   icon: '<path d="M3 11 12 4l9 7"/><path d="M5 9.5V20h14V9.5"/><path d="M12 17.5s-3-1.8-3-3.7a1.6 1.6 0 0 1 3-.6 1.6 1.6 0 0 1 3 .6c0 1.9-3 3.7-3 3.7z"/>' },
+    "climate":           { label: "Climate Action",          icon: '<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10Z"/><path d="M2 21c0-3 1.9-5.4 5.2-6.1C9.5 14.4 12 13 13 12"/>' },
+    "economic":          { label: "Economic Opportunity",    icon: '<path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/>' },
+    "domestic-violence": { label: "Domestic Violence Support", icon: '<path d="M12 21s-7-3.5-7-9V5l7-3 7 3v7c0 5.5-7 9-7 9z"/><path d="M12 15s-2.6-1.6-2.6-3.2a1.3 1.3 0 0 1 2.6-.5 1.3 1.3 0 0 1 2.6.5c0 1.6-2.6 3.2-2.6 3.2z"/>' },
+    "mental-health":     { label: "Mental Health",           icon: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>' },
+    "youth":             { label: "Youth & Play",            icon: '<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6c3.5 3.5 3.5 9.3 0 12.8M18.4 5.6c-3.5 3.5-3.5 9.3 0 12.8"/>' },
+    "education":         { label: "Education",               icon: '<path d="M2 5h6a4 4 0 0 1 4 4v11a3 3 0 0 0-3-3H2z"/><path d="M22 5h-6a4 4 0 0 0-4 4v11a3 3 0 0 1 3-3h7z"/>' },
+    "humanitarian":      { label: "Humanitarian Aid",        icon: '<path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/>' },
+    "community":         { label: "Community Development",   icon: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/>' },
+    "women-girls":       { label: "Women & Girls",           icon: '<circle cx="12" cy="9" r="6"/><path d="M12 15v7M9 19h6"/>' },
+    "food":              { label: "Food Access",             icon: '<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3zm0 0v7"/>' },
+    "workforce":         { label: "Workforce & Careers",     icon: '<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>' }
+  };
+  var FALLBACK_CAT = { label: "Community", icon: '<circle cx="12" cy="12" r="4"/>' };
+  function cat(o) { return CATEGORIES[o.category] || FALLBACK_CAT; }
+  function catSvg(o) {
+    return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + cat(o).icon + "</svg>";
+  }
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function isUrl(s) { return /^https?:\/\//i.test(s || ""); }
+
+  // ---------- Map ----------
+  var map = L.map("map", {
+    worldCopyJump: true,
+    minZoom: 0,
+    zoomSnap: 0.25,
+    scrollWheelZoom: true,
+    tap: true
+  });
+  // OpenStreetMap standard tiles: free, no key (CARTO's free basemaps now require an API key).
+  // Policy: https://operations.osmfoundation.org/policies/tiles/ (fine for a low-traffic personal page).
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 19,
+    className: "osm-tiles",
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+  }).addTo(map);
+
+  // Clusters only form when pins genuinely overlap on screen.
+  var cluster = L.markerClusterGroup({
+    maxClusterRadius: 26,
+    showCoverageOnHover: false,
+    spiderfyOnMaxZoom: true,
+    // On phones the plugin otherwise drops markers the moment they leave the viewport,
+    // which closes their card when it auto-pans. With ~14 pins there's no cost to keeping them.
+    removeOutsideVisibleBounds: false,
+    iconCreateFunction: function (c) {
+      var n = c.getChildCount();
+      return L.divIcon({
+        html: '<div class="cluster" aria-hidden="true">' + n + "</div>",
+        className: "", iconSize: [36, 36]
+      });
+    }
+  });
+  cluster.on("clusterclick", function () {});
+  map.addLayer(cluster);
+
+  var orgs = [];
+  var activeOrg = null;
+  var lastTrigger = null;
+  var pendingMoveEnd = null;
+
+  function cardHtml(org) {
+    var btns = "";
+    if (isUrl(org.donate)) {
+      btns += '<a class="btn btn-primary" href="' + esc(org.donate) + '" target="_blank" rel="noopener">Donate' +
+        '<span class="sr-only"> to ' + esc(org.name) + " (opens in a new tab)</span>" + EXT_ICON + "</a>";
+    }
+    if (isUrl(org.website)) {
+      btns += '<a class="btn btn-ghost" href="' + esc(org.website) + '" target="_blank" rel="noopener">Visit website' +
+        '<span class="sr-only"> of ' + esc(org.name) + " (opens in a new tab)</span>" + EXT_ICON + "</a>";
+    }
+    return '<article class="card" aria-labelledby="card-' + org.id + '">' +
+      '<p class="card-cat">' + catSvg(org) + "<span>" + esc(cat(org).label) + "</span></p>" +
+      '<h2 class="card-name" id="card-' + org.id + '" tabindex="-1">' + esc(org.name) + "</h2>" +
+      '<p class="card-loc">' + esc(org.location) + "</p>" +
+      '<p class="card-mission">' + esc(org.mission) + "</p>" +
+      '<div class="card-actions">' + btns + "</div>" +
+      "</article>";
+  }
+
+  function makeMarker(org, pin) {
+    var icon = L.divIcon({
+      className: "",
+      html: '<div class="pin' + (org.national ? " ring" : "") + '" aria-hidden="true">' + catSvg(org) + "</div>",
+      iconSize: [30, 30],
+      iconAnchor: [15, 15],
+      popupAnchor: [0, -16]
+    });
+    var label = org.name + " (" + cat(org).label + "), " + pin.city;
+    var m = L.marker([pin.lat, pin.lng], { icon: icon, title: label, alt: label, keyboard: true, riseOnHover: true });
+    m.bindPopup(cardHtml(org), { maxWidth: 320, minWidth: 220, autoPanPadding: [16, 16], closeButton: true });
+    m.on("add", function () {
+      var el = m.getElement();
+      if (el) { el.setAttribute("aria-label", label + ". Open details"); el.setAttribute("role", "button"); }
+    });
+    m.on("popupopen", function (e) {
+      setActive(org);
+      var h = e.popup.getElement() && e.popup.getElement().querySelector(".card-name");
+      if (h) h.focus({ preventScroll: true });
+    });
+    m.on("popupclose", function () {
+      if (activeOrg === org) setActive(null);
+    });
+    m._org = org;
+    return m;
+  }
+
+  function setActive(org) {
+    activeOrg = org;
+    orgs.forEach(function (o) {
+      var on = o === org;
+      if (o.button) o.button.setAttribute("aria-current", on ? "true" : "false");
+    });
+    if (org && org.button && desktop.matches) {
+      org.button.scrollIntoView({ block: "nearest", behavior: reduceMotion ? "auto" : "smooth" });
+    }
+  }
+
+  function targetZoom(pin) {
+    return typeof pin.zoom === "number" ? pin.zoom : 11;
+  }
+
+  function openOrg(org) {
+    var ms = org.markers;
+    if (!ms.length) return;
+
+    // On phones the map sits above the list; bring it into view first.
+    if (!desktop.matches) {
+      var r = document.getElementById("map-wrap").getBoundingClientRect();
+      if (r.top < 0 || r.bottom > window.innerHeight) {
+        document.getElementById("map-wrap").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+      }
+    }
+
+    // Interrupting an in-progress zoom animation can leave the cluster layer stuck; settle first.
+    // Drop any handler left by an earlier, interrupted flight so only the latest pick opens.
+    if (pendingMoveEnd) { map.off("moveend", pendingMoveEnd); pendingMoveEnd = null; }
+    map.stop();
+    map.closePopup();
+    var done = function () {
+      pendingMoveEnd = null;
+      var show = function () {
+        // For multi-city orgs, prefer a pin that's already unclustered so both cities stay in view.
+        var target = ms.filter(function (m) { return cluster.getVisibleParent(m) === m; })[0] || ms[0];
+        cluster.zoomToShowLayer(target, function () { target.openPopup(); });
+      };
+      // Let the cluster layer finish regrouping after the zoom before asking what's visible.
+      if (cluster._inZoomAnimation) cluster.once("animationend", show);
+      else setTimeout(show, 0);
+    };
+    var fly = function (fn) {
+      if (reduceMotion) { fn(false); done(); return; }
+      pendingMoveEnd = done;
+      map.once("moveend", done);
+      fn(true);
+    };
+    if (ms.length > 1) {
+      var b = L.latLngBounds(ms.map(function (m) { return m.getLatLng(); }));
+      fly(function (anim) { anim ? map.flyToBounds(b, { padding: [60, 60], duration: 1 }) : map.fitBounds(b, { padding: [60, 60] }); });
+    } else {
+      var pin = org.pins[0];
+      fly(function (anim) { anim ? map.flyTo([pin.lat, pin.lng], targetZoom(pin), { duration: 1.1 }) : map.setView([pin.lat, pin.lng], targetZoom(pin)); });
+    }
+  }
+
+  // ---------- List ----------
+  var GROUPS = [
+    { key: "us", title: "United States", test: function (o) { return o.region === "us" && !o.national; } },
+    { key: "national", title: "National", test: function (o) { return !!o.national; } },
+    { key: "international", title: "International", test: function (o) { return o.region !== "us"; } }
+  ];
+
+  function buildList() {
+    var root = document.getElementById("groups");
+    root.innerHTML = "";
+    GROUPS.forEach(function (g) {
+      var items = orgs.filter(g.test);
+      if (!items.length) return;
+      var sec = document.createElement("section");
+      sec.className = "group";
+      sec.dataset.group = g.key;
+      sec.setAttribute("aria-labelledby", "g-" + g.key);
+      sec.innerHTML = '<h3 id="g-' + g.key + '">' + g.title + "</h3>";
+      var ul = document.createElement("ul");
+      items.forEach(function (o) {
+        var li = document.createElement("li");
+        li.dataset.region = o.region;
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "org-btn";
+        b.setAttribute("aria-current", "false");
+        b.innerHTML = '<span class="cat-icon" aria-hidden="true">' + catSvg(o) + "</span>" +
+          '<span><span class="org-cat">' + esc(cat(o).label) + "</span>" +
+          "<span class=\"org-name\">" + esc(o.name) + "</span>" +
+          '<span class="org-meta">' + esc(o.location) + "</span></span>";
+        b.addEventListener("click", function () { lastTrigger = b; openOrg(o); });
+        o.button = b;
+        o.li = li;
+        li.appendChild(b);
+        ul.appendChild(li);
+      });
+      sec.appendChild(ul);
+      root.appendChild(sec);
+    });
+  }
+
+  // ---------- Filter ----------
+  function visible(o, f) { return f === "all" || o.region === f; }
+
+  function applyFilter(f, fit) {
+    var shown = orgs.filter(function (o) { return visible(o, f); });
+    orgs.forEach(function (o) { if (o.li) o.li.hidden = !visible(o, f); });
+    document.querySelectorAll(".group").forEach(function (sec) {
+      sec.hidden = !sec.querySelector("li:not([hidden])");
+    });
+    map.stop();
+    map.closePopup();
+    cluster.clearLayers();
+    var ms = [];
+    shown.forEach(function (o) { ms = ms.concat(o.markers); });
+    cluster.addLayers(ms);
+    visibleMarkers = ms;
+
+    var titles = { all: "All organizations", us: "United States", international: "International" };
+    document.getElementById("list-title").textContent = titles[f] + " (" + shown.length + ")";
+    if (fit !== false) fitTo(ms);
+  }
+
+  function fitTo(ms) {
+    if (!ms.length) return;
+    var b = L.latLngBounds(ms.map(function (m) { return m.getLatLng(); }));
+    map.fitBounds(b, { padding: [28, 28], maxZoom: 6, animate: false });
+  }
+
+  // Keep the overview framed when the map's size changes (rotation, window resize),
+  // unless someone is looking at a card.
+  var visibleMarkers = [];
+  var resizeTimer;
+  var lastMapWidth = 0;
+  if ("ResizeObserver" in window) {
+    new ResizeObserver(function (entries) {
+      var w = Math.round(entries[0].contentRect.width);
+      if (w === lastMapWidth) return;           // ignore height-only changes (mobile URL bar)
+      lastMapWidth = w;
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(function () {
+        map.invalidateSize({ pan: false });
+        if (!activeOrg && !pendingMoveEnd) fitTo(visibleMarkers);
+      }, 150);
+    }).observe(document.getElementById("map"));
+  }
+
+  document.querySelectorAll('.filter input[name="region"]').forEach(function (r) {
+    r.addEventListener("change", function () { if (r.checked) applyFilter(r.value); });
+  });
+
+  // Escape closes the open card and returns focus to the list item that opened it.
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && activeOrg) {
+      var o = activeOrg;
+      map.closePopup();
+      var target = lastTrigger && lastTrigger === o.button ? lastTrigger : null;
+      if (target) target.focus();
+    }
+  });
+
+  // ---------- Load ----------
+  function init(list) {
+    orgs = list.map(function (o, i) {
+      o.id = i;
+      if (!o.pins && typeof o.lat === "number") o.pins = [{ city: o.location, lat: o.lat, lng: o.lng }];
+      o.pins = o.pins || [];
+      if (!o.region) o.region = "us";
+      o.markers = o.pins.map(function (p) { return makeMarker(o, p); });
+      return o;
+    });
+    var countries = {};
+    orgs.forEach(function (o) {
+      var c = o.region === "us" ? "US" : String(o.location).split(",").pop().trim();
+      countries[c] = 1;
+    });
+    var nc = Object.keys(countries).length;
+    document.getElementById("stats").innerHTML =
+      "<strong>" + orgs.length + "</strong> organizations · <strong>" + nc + "</strong> countries";
+    buildList();
+    applyFilter("all");
+  }
+
+  map.setView([20, 0], 2);
+  fetch(DATA_URL, { cache: "no-cache" })
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(init)
+    .catch(function () {
+      var n = document.createElement("p");
+      n.className = "notice";
+      n.innerHTML = "The list of organizations couldn't load. If you opened this file directly from your computer, run a small local server instead (see README.md).";
+      document.getElementById("groups").appendChild(n);
+    });
+})();
+</script>
+</body>
+</html>

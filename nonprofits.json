@@ -1,0 +1,220 @@
+[
+  {
+    "name": "New American Ensemble",
+    "location": "New York, NY",
+    "category": "arts",
+    "region": "us",
+    "pins": [
+      {
+        "city": "New York, NY",
+        "lat": 40.7128,
+        "lng": -74.006
+      }
+    ],
+    "mission": "A theatre company (run through Egg & Spoon Theatre Collective) building a permanent, salaried ensemble of actors who make theater year-round.",
+    "website": "https://www.eggandspoontheatre.org",
+    "donate": "https://givebutter.com/new-american-ensemble-ii-m9zgb7"
+  },
+  {
+    "name": "Mary Magdalen House",
+    "location": "Cincinnati, OH",
+    "category": "homelessness",
+    "region": "us",
+    "pins": [
+      {
+        "city": "1629 Republic St, Cincinnati, OH",
+        "lat": 39.11375,
+        "lng": -84.51717
+      }
+    ],
+    "mission": "Restores dignity and hope to people experiencing homelessness by providing showers, clean clothing and connection to community resources.",
+    "website": "https://marymagdalenhouse.org",
+    "donate": "https://secure.lglforms.com/form_engine/s/vAvuDlC8eo5-8Shn-566qg"
+  },
+  {
+    "name": "The CLEO Institute",
+    "location": "Miami, FL",
+    "category": "climate",
+    "region": "us",
+    "pins": [
+      {
+        "city": "Miami, FL",
+        "lat": 25.7617,
+        "lng": -80.1918
+      }
+    ],
+    "mission": "Educates and empowers communities to demand climate action, ensuring a safe, just and healthy environment for all.",
+    "website": "https://cleoinstitute.org",
+    "donate": "https://cleoinstitute.org/donate/"
+  },
+  {
+    "name": "Big Table Institute",
+    "location": "Maryland",
+    "category": "economic",
+    "region": "us",
+    "pins": [
+      {
+        "city": "Maryland",
+        "lat": 39.0458,
+        "lng": -76.6413,
+        "zoom": 7
+      }
+    ],
+    "mission": "Connects and empowers impact entrepreneurs to help grow a regenerative, resilient economy.",
+    "website": "https://bigtableinstitute.org",
+    "donate": "https://bigtableinstitute.org/donate/",
+    "note": "The website says only 'Maryland-based'; no city given. Pin is a Maryland centroid."
+  },
+  {
+    "name": "Ahimsa House",
+    "location": "Tucker, GA",
+    "category": "domestic-violence",
+    "region": "us",
+    "pins": [
+      {
+        "city": "Tucker, GA",
+        "lat": 33.8545,
+        "lng": -84.2171
+      }
+    ],
+    "mission": "Helps both the human and animal victims of domestic violence reach safety together.",
+    "website": "https://ahimsahouse.org",
+    "donate": "https://www.gagives.org/organization/Ahimsa-House"
+  },
+  {
+    "name": "Off Worque",
+    "location": "Washington, DC",
+    "category": "mental-health",
+    "region": "us",
+    "pins": [
+      {
+        "city": "Washington, DC",
+        "lat": 38.9072,
+        "lng": -77.0369
+      }
+    ],
+    "mission": "Provides mental health resources, workshops and grants to creatives, founders and professionals experiencing burnout.",
+    "website": "https://offworque.com",
+    "donate": "https://givebutter.com/off-worque-give-rest-2027"
+  },
+  {
+    "name": "Playworks Colorado",
+    "location": "Denver, CO",
+    "category": "youth",
+    "region": "us",
+    "pins": [
+      {
+        "city": "Denver, CO",
+        "lat": 39.7392,
+        "lng": -104.9903
+      }
+    ],
+    "mission": "Brings safe, inclusive recess and structured play to under-resourced schools across the Denver metro area.",
+    "website": "https://www.playworks.org/colorado/",
+    "donate": "https://donate.playworks.org/MaxSteinman26"
+  },
+  {
+    "name": "Christopher House",
+    "location": "Chicago, IL",
+    "category": "education",
+    "region": "us",
+    "pins": [
+      {
+        "city": "5235 W. Belden Ave, Chicago, IL",
+        "lat": 41.92198,
+        "lng": -87.75792
+      }
+    ],
+    "mission": "A family of schools that helps children and families succeed in school, the workplace and life.",
+    "website": "https://christopherhouse.org",
+    "donate": "https://christopherhouse.org/donate/"
+  },
+  {
+    "name": "Touchlives Albert Foundation",
+    "location": "Port Harcourt, Nigeria",
+    "category": "humanitarian",
+    "region": "international",
+    "pins": [
+      {
+        "city": "Port Harcourt, Nigeria",
+        "lat": 4.8156,
+        "lng": 7.0498
+      }
+    ],
+    "mission": "Restores hope and self-worth to orphaned and at-risk children, young people, women and disadvantaged communities through community-led programs.",
+    "website": "",
+    "donate": "https://www.globalgiving.org/donate/105023/touchlives-albert-foundation/",
+    "note": "No working official homepage found (the listed site's hosting has expired). Donate link only."
+  },
+  {
+    "name": "Development Alert",
+    "location": "Tororo, Uganda",
+    "category": "community",
+    "region": "international",
+    "pins": [
+      {
+        "city": "Tororo, Uganda",
+        "lat": 0.6929,
+        "lng": 34.181
+      }
+    ],
+    "mission": "Empowers underserved and vulnerable communities in Uganda through better livelihoods, education, health and environmental sustainability.",
+    "website": "https://da.or.ug",
+    "donate": "https://www.globalgiving.org/donate/102915/development-alert/"
+  },
+  {
+    "name": "AWLPOF",
+    "location": "Nigeria",
+    "category": "women-girls",
+    "region": "international",
+    "pins": [
+      {
+        "city": "Nigeria",
+        "lat": 9.082,
+        "lng": 8.6753,
+        "zoom": 6
+      }
+    ],
+    "mission": "A grassroots, crowdfunded nonprofit providing food, school fees, maternal care and support for women and girls in underserved Nigerian communities.",
+    "website": "",
+    "donate": "https://www.pledge.to/empowering-widows-and-vulnerable-families",
+    "note": "City unknown; Nigeria centroid. No homepage found. The donate link resolves to a Pledge.to fundraiser run by NODARK INC (text-to-give keyword AWLPOF)."
+  },
+  {
+    "name": "Culinary Care",
+    "location": "Chicago, IL & Dallas, TX",
+    "category": "food",
+    "region": "us",
+    "pins": [
+      {
+        "city": "Chicago, IL",
+        "lat": 41.8781,
+        "lng": -87.6298
+      },
+      {
+        "city": "Dallas, TX",
+        "lat": 32.7767,
+        "lng": -96.797
+      }
+    ],
+    "mission": "Partners with restaurants and chefs to bring free meals to people undergoing cancer treatment.",
+    "website": "https://culinarycare.org",
+    "donate": "https://culinarycare.org/donate"
+  },
+  {
+    "name": "HITEC Foundation",
+    "location": "Chicago, IL",
+    "category": "workforce",
+    "region": "us",
+    "pins": [
+      {
+        "city": "444 W. Lake St, Chicago, IL",
+        "lat": 41.88617,
+        "lng": -87.63945
+      }
+    ],
+    "mission": "Uplifts the next generation of Hispanic technology professionals through scholarships, mentorship and career development.",
+    "website": "https://hitecglobal.org/foundation",
+    "donate": "https://givebutter.com/HFgiving-tuesday-2026"
+  }
+]
